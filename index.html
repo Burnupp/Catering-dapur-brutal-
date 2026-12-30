@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dapur Brutal — Catering & Booking</title>
+  <style>
+    :root {
+      /* Placeholder warna bebas: ubah sesuai selera brand Anda */
+      --bg-canvas: #f7f4eb;
+      --bg-surface: #ffffff;
+      --accent-primary: #ffd400;
+      --accent-secondary: #ff5c35;
+      --accent-info: #2ec4b6;
+      --ink: #111111;
+      --border-w: 3px;
+      --shadow-hard: 6px 6px 0px #111111;
+      --shadow-sm: 3px 3px 0px #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    /* Layout Helpers */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .brutal-box {
+      background: var(--bg-surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px var(--ink);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--accent-primary); }
+    .btn-secondary { background: var(--accent-secondary); color: #ffffff; }
+    .btn-info { background: var(--accent-info); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Topbar */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--accent-primary);
+      border-bottom: var(--border-w) solid var(--ink);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: var(--bg-surface);
+      border: var(--border-w) solid var(--ink);
+      padding: 4px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 36px 0 24px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    .hero-main {
+      padding: 28px;
+      background: var(--bg-surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .hero-main h1 {
+      font-size: clamp(1.8rem, 4vw, 2.9rem);
+      line-height: 1.1;
+      font-weight: 900;
+      margin: 12px 0;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 2px solid var(--ink);
+      background: var(--accent-info);
+    }
+
+    .badge-warn { background: var(--accent-secondary); color: #fff; }
+    .badge-hot { background: var(--accent-primary); }
+
+    .hero-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      background: var(--bg-surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.4rem;
+      margin-top: 4px;
+    }
+
+    /* Controls */
+    section.block {
+      padding: 24px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .controls-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .input-brutal {
+      width: 100%;
+      padding: 10px 12px;
+      border: var(--border-w) solid var(--ink);
+      background: var(--bg-surface);
+      font-size: 0.92rem;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn.active {
+      background: var(--ink);
+      color: var(--accent-primary);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .menu-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-hard);
+      overflow: hidden;
+    }
+
+    .menu-thumb {
+      position: relative;
+      height: 185px;
+      background: #e5e2d9;
+      border-bottom: var(--border-w) solid var(--ink);
+    }
+
+    .menu-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .menu-thumb .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+    }
+
+    .menu-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .menu-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .menu-price {
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .menu-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .load-more-wrap {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    /* Checkout Layout */
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .panel h3 {
+      font-size: 1.1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: var(--border-w) solid var(--ink);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 2px dashed var(--ink);
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-box input {
+      width: 68px;
+      padding: 4px 6px;
+      text-align: center;
+      border: 2px solid var(--ink);
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .addon-list {
+      display: grid;
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+
+    .addon-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 2px solid var(--ink);
+      background: var(--bg-canvas);
+      font-size: 0.88rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 0.92rem;
+    }
+
+    .summary-total {
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding-top: 8px;
+      margin-top: 8px;
+      border-top: var(--border-w) solid var(--ink);
+    }
+
+    .payment-box {
+      margin-top: 14px;
+      padding: 12px;
+      border: 2px solid var(--ink);
+      background: var(--bg-canvas);
+    }
+
+    .bank-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .bank-row:last-child { border-bottom: none; }
+
+    .qris-box {
+      margin-top: 10px;
+      padding: 14px;
+      border: 2px dashed var(--ink);
+      text-align: center;
+      background: #fff;
+    }
+
+    /* History */
+    .history-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .history-card {
+      padding: 16px;
+      background: var(--bg-surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(17, 17, 17, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      background: var(--bg-surface);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-hard);
+    }
+
+    footer {
+      margin-top: 40px;
+      background: var(--ink);
+      color: #fff;
+      padding: 26px 0;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid, .checkout-grid, .controls-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" id="brandName">DAPUR BRUTAL</a>
+      <nav class="nav-actions">
+        <a href="#menu-section" class="btn btn-sm">Menu</a>
+        <a href="#checkout-section" class="btn btn-sm btn-info">
+          Keranjang (<span id="cartCount">0</span>)
+        </a>
+        <a href="#history-section" class="btn btn-sm">Riwayat</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-main">
+          <span class="badge badge-hot">Booking & Payment Ready</span>
+          <h1 id="heroTitle">Catering Tegas, Rasa Tanpa Kompromi.</h1>
+          <p id="heroTagline">Catering Harian, Nasi Box, & Prasmanan Acara</p>
+          <div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="#menu-section" class="btn btn-primary">Lihat Katalog Menu</a>
+            <a href="#checkout-section" class="btn btn-secondary">Langsung Booking</a>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="stat-card">
+            <span class="menu-meta">Sistem DP Otomatis</span>
+            <strong id="dpStat">50% DP / Lunas</strong>
+          </div>
+          <div class="stat-card">
+            <span class="menu-meta">Lokasi & Kontak</span>
+            <strong id="addressStat">-</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Katalog Menu -->
+    <section class="block" id="menu-section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Katalog Paket Catering</h2>
+          <span id="menuCountLabel" class="menu-meta">0 paket</span>
+        </div>
+
+        <div class="controls-bar">
+          <input
+            type="search"
+            id="searchInput"
+            class="input-brutal"
+            placeholder="Cari menu (contoh: rendang, ayam, tumpeng, coffee)..."
+          />
+          <button type="button" id="resetFilterBtn" class="btn">Reset Filter</button>
+        </div>
+
+        <div class="filter-row" id="categoryFilters"></div>
+
+        <div class="menu-grid" id="menuGrid"></div>
+
+        <div class="load-more-wrap">
+          <button type="button" id="loadMoreBtn" class="btn btn-primary" style="display: none;">
+            Muat Lebih Banyak
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking & Pembayaran -->
+    <section class="block" id="checkout-section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Booking & Kalkulator Pembayaran</h2>
+        </div>
+
+        <div class="checkout-grid">
+          <!-- Keranjang & Add-ons -->
+          <div class="brutal-box panel">
+            <h3>1. Paket Terpilih</h3>
+            <div id="cartItems"></div>
+
+            <h3 style="margin-top: 20px;">2. Tambahan (Add-ons)</h3>
+            <div class="addon-list" id="addonList"></div>
+
+            <div class="form-group" style="margin-top: 14px;">
+              <label for="promoInput">Kode Promo</label>
+              <div style="display: flex; gap: 8px;">
+                <input
+                  type="text"
+                  id="promoInput"
+                  class="input-brutal"
+                  placeholder="Contoh: HEMAT10 atau POTONG50K"
+                />
+                <button type="button" id="applyPromoBtn" class="btn btn-info">Pakai</button>
+              </div>
+              <small id="promoStatus" style="display: block; margin-top: 4px; font-weight: 700;"></small>
+            </div>
+
+            <div class="summary-row">
+              <span>Subtotal Menu & Add-ons</span>
+              <strong id="subtotalText">Rp0</strong>
+            </div>
+            <div class="summary-row">
+              <span>Diskon Promo</span>
+              <strong id="discountText">-Rp0</strong>
+            </div>
+            <div class="summary-row summary-total">
+              <span>Total Tagihan</span>
+              <strong id="totalText">Rp0</strong>
+            </div>
+            <div class="summary-row">
+              <span>Nominal Bayar (<span id="payModeLabel">DP</span>)</span>
+              <strong id="payableText" style="color: var(--accent-secondary);">Rp0</strong>
+            </div>
+          </div>
+
+          <!-- Form Pemesan & Metode Bayar -->
+          <form class="brutal-box panel" id="bookingForm">
+            <h3>3. Data Acara & Pembayaran</h3>
+
+            <div class="form-group">
+              <label for="customerName">Nama Pemesan *</label>
+              <input type="text" id="customerName" class="input-brutal" required placeholder="Nama lengkap / instansi" />
+            </div>
+
+            <div class="form-group">
+              <label for="customerPhone">No. WhatsApp Pemesan *</label>
+              <input type="tel" id="customerPhone" class="input-brutal" required placeholder="08xxxxxxxxxx" />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="form-group">
+                <label for="eventDate">Tanggal Acara *</label>
+                <input type="date" id="eventDate" class="input-brutal" required />
+              </div>
+              <div class="form-group">
+                <label for="eventTime">Jam Pengiriman *</label>
+                <input type="time" id="eventTime" class="input-brutal" required value="11:00" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="eventAddress">Alamat / Lokasi Acara *</label>
+              <textarea id="eventAddress" rows="2" class="input-brutal" required placeholder="Jalan, gedung, patokan lokasi"></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="form-group">
+                <label for="paymentPlan">Skema Bayar</label>
+                <select id="paymentPlan" class="input-brutal">
+                  <option value="dp">DP Saja</option>
+                  <option value="full">Bayar Lunas (100%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="paymentMethod">Metode Pembayaran</label>
+                <select id="paymentMethod" class="input-brutal">
+                  <option value="transfer">Transfer Bank</option>
+                  <option value="qris">QRIS</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="payment-box" id="paymentDetailsBox"></div>
+
+            <div class="form-group" style="margin-top: 12px;">
+              <label for="notes">Catatan Tambahan</label>
+              <textarea id="notes" rows="2" class="input-brutal" placeholder="Request pedas, label nama, dll."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 13px;">
+              Simpan Booking & Kirim Invoice ke WhatsApp
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Riwayat Pesanan -->
+    <section class="block" id="history-section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Riwayat Booking (Browser Ini)</h2>
+          <button type="button" id="clearHistoryBtn" class="btn btn-sm">Hapus Riwayat</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detail Menu -->
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 id="modalTitle" style="font-weight: 900;">Detail Menu</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-sm">X</button>
+      </div>
+      <img id="modalImg" src="" alt="" style="width: 100%; height: 220px; object-fit: cover; border: 2px solid #111; margin-bottom: 12px;" />
+      <p id="modalDesc" style="margin-bottom: 12px;"></p>
+      <div id="modalMeta" class="menu-meta" style="margin-bottom: 14px;"></div>
+      <button type="button" id="modalAddBtn" class="btn btn-primary" style="width: 100%;">Tambah ke Keranjang</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;">
+      <strong id="footerBrand">DAPUR BRUTAL</strong>
+      <span id="footerContact">-</span>
+    </div>
+  </footer>
+
+  <!-- Wajib dimuat sebelum script utama -->
+  <script src="menu-data.js"></script>
+  <script>
+    (function () {
+      const STORAGE_CART_KEY = "dapur_brutal_cart_v1";
+      const STORAGE_ORDERS_KEY = "dapur_brutal_orders_v1";
+      const PAGE_SIZE = 6;
+
+      const state = {
+        category: "Semua",
+        search: "",
+        visibleCount: PAGE_SIZE,
+        cart: loadJSON(STORAGE_CART_KEY, []),
+        selectedAddons: [],
+        promoCode: null,
+        orders: loadJSON(STORAGE_ORDERS_KEY, []),
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const formatIDR = (num) =>
+        new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(num || 0);
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function initConfigUI() {
+        document.title = `${CONFIG.brandName} — Catering & Booking`;
+        $("brandName").textContent = CONFIG.brandName;
+        $("footerBrand").textContent = CONFIG.brandName;
+        $("heroTagline").textContent = CONFIG.tagline;
+        $("dpStat").textContent = `${CONFIG.dpPercentage}% DP / Lunas`;
+        $("addressStat").textContent = CONFIG.address;
+        $("footerContact").textContent = `WA: ${CONFIG.whatsappNumber} | ${CONFIG.email}`;
+      }
+
+      function getFilteredMenus() {
+        return MENU_PACKAGES.filter((item) => {
+          const matchCat = state.category === "Semua" || item.category === state.category;
+          const q = state.search.trim().toLowerCase();
+          const matchSearch =
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.description.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q);
+          return matchCat && matchSearch;
+        });
+      }
+
+      function renderCategories() {
+        const wrap = $("categoryFilters");
+        wrap.innerHTML = "";
+        CATEGORIES.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `btn btn-sm filter-btn ${state.category === cat ? "active" : ""}`;
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            state.category = cat;
+            state.visibleCount = PAGE_SIZE;
+            renderCategories();
+            renderMenus();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderMenus() {
+        const filtered = getFilteredMenus();
+        const slice = filtered.slice(0, state.visibleCount);
+        const grid = $("menuGrid");
+        $("menuCountLabel").textContent = `${filtered.length} paket ditemukan`;
+
+        if (!slice.length) {
+          grid.innerHTML = `<div class="brutal-box panel" style="grid-column: 1 / -1;">Menu tidak ditemukan. Coba kata kunci atau kategori lain.</div>`;
+          $("loadMoreBtn").style.display = "none";
+          return;
+        }
+
+        grid.innerHTML = slice
+          .map((item) => {
+            const statusBadge = !item.available
+              ? `<span class="badge badge-warn">Habis</span>`
+              : item.badge
+              ? `<span class="badge badge-hot">${item.badge}</span>`
+              : "";
+
+            return `
+              <article class="menu-card">
+                <div class="menu-thumb">
+                  <img src="${item.image}" alt="${item.name}" loading="lazy" />
+                  ${statusBadge}
+                </div>
+                <div class="menu-body">
+                  <div class="menu-meta">${item.category} • Min. ${item.minPax} ${item.unit}</div>
+                  <h3 style="font-size: 1.05rem; font-weight: 900;">${item.name}</h3>
+                  <p style="font-size: 0.85rem;">${item.description}</p>
+                  <div class="menu-price">${formatIDR(item.price)} <span style="font-size: 0.78rem; font-weight: 600;">/ ${item.unit}</span></div>
+                  <div class="menu-actions">
+                    <button type="button" class="btn btn-sm" onclick="openDetail('${item.id}')">Detail</button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      style="flex: 1;"
+                      ${!item.available ? "disabled" : ""}
+                      onclick="addToCart('${item.id}')"
+                    >
+                      ${item.available ? "+ Booking" : "Stok Habis"}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        $("loadMoreBtn").style.display =
+          filtered.length > state.visibleCount ? "inline-flex" : "none";
+      }
+
+      window.openDetail = function (id) {
+        const item = MENU_PACKAGES.find((m) => m.id === id);
+        if (!item) return;
+        $("modalTitle").textContent = item.name;
+        $("modalImg").src = item.image;
+        $("modalImg").alt = item.name;
+        $("modalDesc").textContent = item.description;
+        $("modalMeta").textContent = `Kategori: ${item.category} | Harga: ${formatIDR(item.price)} / ${item.unit} | Min. Order: ${item.minPax}`;
+        const addBtn = $("modalAddBtn");
+        addBtn.disabled = !item.available;
+        addBtn.textContent = item.available ? "Tambah ke Keranjang" : "Stok Habis";
+        addBtn.onclick = () => {
+          addToCart(item.id);
+          closeModal();
+        };
+        $("detailModal").classList.add("open");
+      };
+
+      function closeModal() {
+        $("detailModal").classList.remove("open");
+      }
+
+      window.addToCart = function (id) {
+        const item = MENU_PACKAGES.find((m) => m.id === id);
+        if (!item || !item.available) return;
+        const existing = state.cart.find((c) => c.id === id);
+        if (existing) {
+          existing.qty += item.minPax;
+        } else {
+          state.cart.push({ id: item.id, qty: item.minPax });
+        }
+        saveJSON(STORAGE_CART_KEY, state.cart);
+        renderCart();
+        updateTotals();
+      };
+
+      window.updateQty = function (id, val) {
+        const item = MENU_PACKAGES.find((m) => m.id === id);
+        const entry = state.cart.find((c) => c.id === id);
+        if (!item || !entry) return;
+        const qty = Math.max(item.minPax, parseInt(val, 10) || item.minPax);
+        entry.qty = qty;
+        saveJSON(STORAGE_CART_KEY, state.cart);
+        renderCart();
+        updateTotals();
+      };
+
+      window.removeCartItem = function (id) {
+        state.cart = state.cart.filter((c) => c.id !== id);
+        saveJSON(STORAGE_CART_KEY, state.cart);
+        renderCart();
+        updateTotals();
+      };
+
+      function renderCart() {
+        const totalCount = state.cart.reduce((sum, c) => sum + c.qty, 0);
+        $("cartCount").textContent = totalCount;
+
+        if (!state.cart.length) {
+          $("cartItems").innerHTML = `<p style="font-size: 0.9rem; opacity: 0.8;">Belum ada paket dipilih. Klik "+ Booking" pada katalog menu.</p>`;
+          return;
+        }
+
+        $("cartItems").innerHTML = state.cart
+          .map((entry) => {
+            const item = MENU_PACKAGES.find((m) => m.id === entry.id);
+            if (!item) return "";
+            return `
+              <div class="cart-item">
+                <div>
+                  <strong style="display: block; font-size: 0.92rem;">${item.name}</strong>
+                  <small>${formatIDR(item.price)} / ${item.unit} (min. ${item.minPax})</small>
+                </div>
+                <div class="qty-box">
+                  <input type="number" min="${item.minPax}" value="${entry.qty}" onchange="updateQty('${item.id}', this.value)" />
+                  <button type="button" class="btn btn-sm" onclick="removeCartItem('${item.id}')">Hapus</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderAddons() {
+        $("addonList").innerHTML = ADDONS.map(
+          (addon) => `
+            <label class="addon-item">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" class="addon-check" value="${addon.id}" />
+                <span>${addon.name}</span>
+              </span>
+              <strong>+${formatIDR(addon.price)}/${addon.unit}</strong>
+            </label>
+          `
+        ).join("");
+
+        document.querySelectorAll(".addon-check").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            state.selectedAddons = Array.from(document.querySelectorAll(".addon-check:checked")).map(
+              (el) => el.value
+            );
+            updateTotals();
+          });
+        });
+      }
+
+      function computeTotals() {
+        const menuSubtotal = state.cart.reduce((sum, entry) => {
+          const item = MENU_PACKAGES.find((m) => m.id === entry.id);
+          return sum + (item ? item.price * entry.qty : 0);
+        }, 0);
+
+        const totalPax = state.cart.reduce((sum, c) => sum + c.qty, 0);
+        const addonSubtotal = state.selectedAddons.reduce((sum, id) => {
+          const addon = ADDONS.find((a) => a.id === id);
+          return sum + (addon ? addon.price * Math.max(1, totalPax) : 0);
+        }, 0);
+
+        const subtotal = menuSubtotal + addonSubtotal;
+        let discount = 0;
+
+        if (state.promoCode && CONFIG.promoCodes[state.promoCode]) {
+          const promo = CONFIG.promoCodes[state.promoCode];
+          discount =
+            promo.type === "percent"
+              ? Math.round((subtotal * promo.value) / 100)
+              : promo.value;
+        }
+
+        discount = Math.min(discount, subtotal);
+        const total = subtotal - discount;
+        const plan = $("paymentPlan").value;
+        const payable =
+          plan === "full" ? total : Math.round((total * CONFIG.dpPercentage) / 100);
+
+        return { subtotal, discount, total, payable, plan };
+      }
+
+      function updateTotals() {
+        const { subtotal, discount, total, payable, plan } = computeTotals();
+        $("subtotalText").textContent = formatIDR(subtotal);
+        $("discountText").textContent = `-${formatIDR(discount)}`;
+        $("totalText").textContent = formatIDR(total);
+        $("payModeLabel").textContent = plan === "full" ? "Lunas 100%" : `DP ${CONFIG.dpPercentage}%`;
+        $("payableText").textContent = formatIDR(payable);
+      }
+
+      function renderPaymentDetails() {
+        const method = $("paymentMethod").value;
+        const box = $("paymentDetailsBox");
+
+        if (method === "qris") {
+          box.innerHTML = `
+            <div class="qris-box">
+              <strong>QRIS ${CONFIG.brandName}</strong>
+              <p style="font-size: 0.85rem; margin-top: 6px;">Placeholder QRIS — ganti dengan gambar QRIS resmi Anda sebelum rilis.</p>
+            </div>
+          `;
+          return;
+        }
+
+        box.innerHTML = CONFIG.bankAccounts
+          .map(
+            (acc, idx) => `
+              <div class="bank-row">
+                <div>
+                  <strong>${acc.bank}</strong> — <span id="accNum_${idx}">${acc.number}</span>
+                  <div style="font-size: 0.8rem;">${acc.holder}</div>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="copyText('${acc.number}')">Salin</button>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      window.copyText = function (text) {
+        navigator.clipboard?.writeText(text);
+        alert(`Disalin: ${text}`);
+      };
+
+      function renderHistory() {
+        const wrap = $("historyList");
+        if (!state.orders.length) {
+          wrap.innerHTML = `<div class="history-card">Belum ada riwayat booking tersimpan di browser ini.</div>`;
+          return;
+        }
+
+        wrap.innerHTML = state.orders
+          .map(
+            (o) => `
+              <div class="history-card">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;">
+                  <strong>#${o.invoiceId} — ${o.customerName}</strong>
+                  <span class="badge">${o.paymentLabel}</span>
+                </div>
+                <div style="font-size: 0.86rem; margin-top: 6px;">
+                  Acara: ${o.eventDate} ${o.eventTime} | Lokasi: ${o.eventAddress}
+                </div>
+                <div style="font-size: 0.9rem; margin-top: 6px;">
+                  Total: <strong>${formatIDR(o.total)}</strong> | Bayar Awal: <strong>${formatIDR(o.payable)}</strong>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function bindEvents() {
+        $("searchInput").addEventListener("input", (e) => {
+          state.search = e.target.value;
+          state.visibleCount = PAGE_SIZE;
+          renderMenus();
+        });
+
+        $("resetFilterBtn").addEventListener("click", () => {
+          state.category = "Semua";
+          state.search = "";
+          state.visibleCount = PAGE_SIZE;
+          $("searchInput").value = "";
+          renderCategories();
+          renderMenus();
+        });
+
+        $("loadMoreBtn").addEventListener("click", () => {
+          state.visibleCount += PAGE_SIZE;
+          renderMenus();
+        });
+
+        $("applyPromoBtn").addEventListener("click", () => {
+          const code = $("promoInput").value.trim().toUpperCase();
+          if (CONFIG.promoCodes[code]) {
+            state.promoCode = code;
+            $("promoStatus").textContent = `Promo ${code} aktif (${CONFIG.promoCodes[code].label})`;
+          } else {
+            state.promoCode = null;
+            $("promoStatus").textContent = "Kode promo tidak valid.";
+          }
+          updateTotals();
+        });
+
+        $("paymentPlan").addEventListener("change", updateTotals);
+        $("paymentMethod").addEventListener("change", renderPaymentDetails);
+
+        $("closeModalBtn").addEventListener("click", closeModal);
+        $("detailModal").addEventListener("click", (e) => {
+          if (e.target === $("detailModal")) closeModal();
+        });
+
+        $("clearHistoryBtn").addEventListener("click", () => {
+          state.orders = [];
+          saveJSON(STORAGE_ORDERS_KEY, state.orders);
+          renderHistory();
+        });
+
+        $("bookingForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!state.cart.length) {
+            alert("Pilih minimal 1 paket menu terlebih dahulu.");
+            return;
+          }
+
+          const totals = computeTotals();
+          const invoiceId = "INV-" + Date.now().toString().slice(-6);
+          const itemsSummary = state.cart
+            .map((entry) => {
+              const item = MENU_PACKAGES.find((m) => m.id === entry.id);
+              return item ? `- ${item.name} (${entry.qty} ${item.unit})` : "";
+            })
+            .filter(Boolean)
+            .join("\n");
+
+          const order = {
+            invoiceId,
+            customerName: $("customerName").value.trim(),
+            customerPhone: $("customerPhone").value.trim(),
+            eventDate: $("eventDate").value,
+            eventTime: $("eventTime").value,
+            eventAddress: $("eventAddress").value.trim(),
+            paymentMethod: $("paymentMethod").value.toUpperCase(),
+            paymentLabel: totals.plan === "full" ? "Lunas 100%" : `DP ${CONFIG.dpPercentage}%`,
+            total: totals.total,
+            payable: totals.payable,
+            notes: $("notes").value.trim(),
+          };
+
+          state.orders.unshift(order);
+          saveJSON(STORAGE_ORDERS_KEY, state.orders);
+          renderHistory();
+
+          const waText = [
+            `Halo *${CONFIG.brandName}*, saya ingin konfirmasi booking:`,
+            `Invoice: *${order.invoiceId}*`,
+            `Nama: ${order.customerName} (${order.customerPhone})`,
+            `Jadwal: ${order.eventDate} pukul ${order.eventTime}`,
+            `Lokasi: ${order.eventAddress}`,
+            `Menu:\n${itemsSummary}`,
+            `Total: *${formatIDR(order.total)}*`,
+            `Skema Bayar: *${order.paymentLabel}* (${formatIDR(order.payable)}) via *${order.paymentMethod}*`,
+            order.notes ? `Catatan: ${order.notes}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n");
+
+          const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(waText)}`;
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      initConfigUI();
+      renderCategories();
+      renderMenus();
+      renderAddons();
+      renderCart();
+      renderPaymentDetails();
+      updateTotals();
+      renderHistory();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
